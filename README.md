@@ -63,8 +63,11 @@ Nesta etapa, a aplicação roda em **modo texto (console)**. A versão final ter
 
 ```text
 financas-pessoais/
-├── codigos base/    # Código-fonte principal em Java
+├── src/             # Código-fonte principal em Java
+│   ├── interface/   # Telas, painéis e diálogos da interface gráfica
+│   └── *.java       # Classes de domínio e regras de negócio
 ├── docs/            # Documentação e diagramas UML
+├── pom.xml          # Configuração Maven
 └── README.md        # Apresentação do projeto
 ```
 

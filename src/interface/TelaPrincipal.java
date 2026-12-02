@@ -1,0 +1,76 @@
+import javax.swing.*;
+import java.awt.*;
+
+public class TelaPrincipal extends JFrame {
+
+    // Área onde as telas aparecem (CardLayout já montado para você usar)
+    private final CardLayout cards = new CardLayout();
+    private final JPanel conteudo = new JPanel(cards);
+
+    // Botões do menu lateral (sem nenhuma ação)
+    private JButton btnContas;
+    private JButton btnLancamento;
+    private JButton btnExtrato;
+    private JButton btnRelatorio;
+    private JButton btnCategorias;
+
+    public TelaPrincipal() {
+        super("Finanças Pessoais");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(800, 560);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        // Telas registradas no CardLayout
+        conteudo.add(new PainelContas(this), "Contas");
+        conteudo.add(new PainelLancamento(this), "Lançamento");
+        conteudo.add(new PainelExtrato(this), "Extrato");
+        conteudo.add(new PainelRelatorio(), "Relatório");
+        conteudo.add(new PainelCategorias(), "Categorias");
+
+        // Menu lateral
+        JPanel menu = new JPanel();
+        menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
+        menu.setBackground(new Color(240, 244, 250));
+        menu.setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 10));
+        menu.setPreferredSize(new Dimension(160, 0));
+
+        btnContas = criarBotaoMenu("Contas");
+        btnLancamento = criarBotaoMenu("Lançamento");
+        btnExtrato = criarBotaoMenu("Extrato");
+        btnRelatorio = criarBotaoMenu("Relatório");
+        btnCategorias = criarBotaoMenu("Categorias");
+
+        menu.add(btnContas);
+        menu.add(Box.createVerticalStrut(8));
+        menu.add(btnLancamento);
+        menu.add(Box.createVerticalStrut(8));
+        menu.add(btnExtrato);
+        menu.add(Box.createVerticalStrut(8));
+        menu.add(btnRelatorio);
+        menu.add(Box.createVerticalStrut(8));
+        menu.add(btnCategorias);
+
+        // TODO: adicione aqui os seus addActionListener para trocar de tela
+        // Exemplo: btnExtrato.addActionListener(e -> cards.show(conteudo, "Extrato"));
+
+        add(menu, BorderLayout.WEST);
+        add(conteudo, BorderLayout.CENTER);
+    }
+
+    private JButton criarBotaoMenu(String texto) {
+        JButton b = new JButton(texto);
+        b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        b.setAlignmentX(Component.LEFT_ALIGNMENT);
+        b.setHorizontalAlignment(SwingConstants.LEFT);
+        b.setFocusPainted(false);
+        return b;
+    }
+
+    public static void main(String[] args) {
+        try {
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+        } catch (Exception ignored) { }
+        SwingUtilities.invokeLater(() -> new TelaPrincipal().setVisible(true));
+    }
+}
