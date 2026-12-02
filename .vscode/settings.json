@@ -4,6 +4,14 @@
     "editor.formatOnSave": true,
     "editor.insertSpaces": true,
     "editor.tabSize": 4
-    
-  }
+  },
+  "java.jdt.ls.java.home": "C:\\Program Files\\Microsoft\\jdk-21.0.13.103-hotspot",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-21",
+      "path": "C:\\Program Files\\Microsoft\\jdk-21.0.13.103-hotspot",
+      "default": true
+    }
+  ],
+  "maven.executable.path": "C:\\Users\\Ryant\\.maven\\apache-maven-3.9.11\\bin\\mvn.cmd"
 }

@@ -51,8 +51,11 @@ public class TelaPrincipal extends JFrame {
         menu.add(Box.createVerticalStrut(8));
         menu.add(btnCategorias);
 
-        // TODO: adicione aqui os seus addActionListener para trocar de tela
-        // Exemplo: btnExtrato.addActionListener(e -> cards.show(conteudo, "Extrato"));
+        btnContas.addActionListener(e -> cards.show(conteudo, "Contas"));
+        btnLancamento.addActionListener(e -> cards.show(conteudo, "Lançamento"));
+        btnExtrato.addActionListener(e -> cards.show(conteudo, "Extrato"));
+        btnRelatorio.addActionListener(e -> cards.show(conteudo, "Relatório"));
+        btnCategorias.addActionListener(e -> cards.show(conteudo, "Categorias"));
 
         add(menu, BorderLayout.WEST);
         add(conteudo, BorderLayout.CENTER);

@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Abrir Tela Principal",
+            "request": "launch",
+            "mainClass": "TelaPrincipal",
+            "projectName": "financas-pessoais",
+            "vmArgs": "-Dfile.encoding=UTF-8"
+        }
+    ]
+}
