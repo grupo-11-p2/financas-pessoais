@@ -14,8 +14,7 @@ public class DialogoRegistrar extends JDialog {
         lblMensagem.setBorder(BorderFactory.createEmptyBorder(20, 30, 5, 30));
 
         btnOk = new JButton("OK");
-
-        // TODO: btnOk -> fechar o popup
+        btnOk.addActionListener(e -> dispose());
 
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.CENTER));
         botoes.add(btnOk);

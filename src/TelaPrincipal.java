@@ -2,6 +2,7 @@ import javax.swing.*;
 import java.awt.*;
 
 public class TelaPrincipal extends JFrame {
+    private final GerenciarContas gerenciarContas = new GerenciarContas();
 
     // Área onde as telas aparecem (CardLayout já montado para você usar)
     private final CardLayout cards = new CardLayout();
@@ -16,6 +17,11 @@ public class TelaPrincipal extends JFrame {
 
     public TelaPrincipal() {
         super("Finanças Pessoais");
+        try {
+            gerenciarContas.recuperarDados();
+        } catch (ExcecoesFinanceiras.ArquivoDadosException ignored) {
+            // Inicia vazia quando ainda não existe um arquivo de dados.
+        }
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(800, 560);
         setLocationRelativeTo(null);
@@ -23,7 +29,7 @@ public class TelaPrincipal extends JFrame {
 
         // Telas registradas no CardLayout
         conteudo.add(new PainelContas(this), "Contas");
-        conteudo.add(new PainelLancamento(this), "Lançamento");
+        conteudo.add(new PainelLancamento(this, gerenciarContas), "Lançamento");
         conteudo.add(new PainelExtrato(this), "Extrato");
         conteudo.add(new PainelRelatorio(), "Relatório");
         conteudo.add(new PainelCategorias(), "Categorias");
