@@ -72,16 +72,15 @@ financas-pessoais/
 
 ## ▶️ Como Executar
 
-**Pré-requisitos:** JDK [versão] instalado.
+**Pré-requisitos:** JDK 21 e Maven instalados. As dependências, incluindo JavaFX, são baixadas pelo Maven a partir do `pom.xml`.
 
-```bash
-git clone https://github.com/[usuario]/financas-pessoais.git
-cd financas-pessoais/"codigos base"
-javac *.java
-java Inicializador
+Para compilar o projeto:
+
+```shell
+mvn clean compile
 ```
 
-> Ajuste o comando conforme a estrutura de pacotes do projeto.
+No VS Code, abra a pasta do projeto e aguarde a importação do projeto Maven para resolver os imports do JavaFX.
 
 ---
 
