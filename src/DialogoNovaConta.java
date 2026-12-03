@@ -7,7 +7,7 @@ public class DialogoNovaConta extends JDialog {
     private JButton btnCriar;
     private JButton btnCancelar;
 
-    public DialogoNovaConta(Frame dono) {
+    public DialogoNovaConta(Frame dono, GerenciarContas gerenciarContas) {
         super(dono, "Nova Conta", true);
         setLayout(new BorderLayout(10, 10));
 
@@ -21,7 +21,24 @@ public class DialogoNovaConta extends JDialog {
         btnCriar = new JButton("Criar");
 
         // TODO: btnCancelar -> fechar o popup
-        // TODO: btnCriar    -> criar a conta e fechar o popup
+        // TODO: btnCriar -> criar a conta e fechar o popup
+
+        btnCancelar.addActionListener(e -> {
+            this.dispose();
+        });
+
+        btnCriar.addActionListener(e -> {
+            boolean ContaCriada = gerenciarContas.criarConta(txtNomeConta.getText());
+
+            if (ContaCriada) {
+                txtNomeConta.setText("");
+                this.dispose();
+            } else {
+                Toolkit.getDefaultToolkit().beep();
+                JOptionPane.showMessageDialog(this, "Nome de conta já existente!",
+                        "Erro", JOptionPane.ERROR_MESSAGE);
+            }
+        });
 
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         botoes.add(btnCancelar);
@@ -30,9 +47,18 @@ public class DialogoNovaConta extends JDialog {
         add(form, BorderLayout.CENTER);
         add(botoes, BorderLayout.SOUTH);
         pack();
+        setLocationRelativeTo(dono);
     }
 
-    public JTextField getTxtNomeConta() { return txtNomeConta; }
-    public JButton getBtnCriar() { return btnCriar; }
-    public JButton getBtnCancelar() { return btnCancelar; }
+    public JTextField getTxtNomeConta() {
+        return txtNomeConta;
+    }
+
+    public JButton getBtnCriar() {
+        return btnCriar;
+    }
+
+    public JButton getBtnCancelar() {
+        return btnCancelar;
+    }
 }

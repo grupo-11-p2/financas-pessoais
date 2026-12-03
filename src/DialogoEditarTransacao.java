@@ -34,6 +34,7 @@ public class DialogoEditarTransacao extends JDialog {
         add(form, BorderLayout.CENTER);
         add(botoes, BorderLayout.SOUTH);
         pack();
+        setLocationRelativeTo(dono);
     }
 
     public JTextField getTxtDescricao() { return txtDescricao; }

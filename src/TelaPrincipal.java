@@ -1,5 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.*;
+import java.io.FileNotFoundException;
 
 public class TelaPrincipal extends JFrame {
 
@@ -7,22 +9,56 @@ public class TelaPrincipal extends JFrame {
     private final CardLayout cards = new CardLayout();
     private final JPanel conteudo = new JPanel(cards);
 
-    // Botões do menu lateral (sem nenhuma ação)
+    // Botões do menu lateral
     private JButton btnContas;
     private JButton btnLancamento;
     private JButton btnExtrato;
     private JButton btnRelatorio;
     private JButton btnCategorias;
 
+    private GerenciarContas gerenciarContas = new GerenciarContas();
+
     public TelaPrincipal() {
-        super("Finanças Pessoais");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        try {
+            gerenciarContas.recuperarDados();
+        } catch (ExcecoesFinanceiras.ArquivoDadosException e) {
+            System.out.println(e.getMessage());
+
+            if (!(e.getCause() instanceof FileNotFoundException)) {
+                return;
+            }
+        }
+
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         setSize(800, 560);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                int opcao = JOptionPane.showConfirmDialog(
+                        TelaPrincipal.this,
+                        "Deseja salvar os dados antes de sair?",
+                        "Salvar e sair",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE);
+
+                if (opcao == JOptionPane.YES_OPTION) {
+                    gerenciarContas.iniciarSalvamento();
+                    dispose();
+                    System.exit(0);
+                } else if (opcao == JOptionPane.NO_OPTION) {
+                    dispose();
+                    System.exit(0);
+                }
+                // X do popup: a janela continua aberta
+            }
+        });
+
         // Telas registradas no CardLayout
-        conteudo.add(new PainelContas(this), "Contas");
+        conteudo.add(new PainelContas(this, gerenciarContas), "Contas");
         conteudo.add(new PainelLancamento(this), "Lançamento");
         conteudo.add(new PainelExtrato(this), "Extrato");
         conteudo.add(new PainelRelatorio(), "Relatório");
@@ -73,7 +109,8 @@ public class TelaPrincipal extends JFrame {
     public static void main(String[] args) {
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
-        } catch (Exception ignored) { }
+        } catch (Exception ignored) {
+        }
         SwingUtilities.invokeLater(() -> new TelaPrincipal().setVisible(true));
     }
 }

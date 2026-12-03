@@ -23,11 +23,13 @@ public class DialogoRegistrar extends JDialog {
         add(lblMensagem, BorderLayout.CENTER);
         add(botoes, BorderLayout.SOUTH);
         pack();
+        setLocationRelativeTo(dono);
     }
 
     public void setMensagem(String texto) {
         lblMensagem.setText(texto);
         pack();
+        setLocationRelativeTo(getOwner());
     }
 
     public JButton getBtnOk() { return btnOk; }
