@@ -153,19 +153,21 @@ public class PainelLancamento extends JPanel {
             String tipo = (String) cmbTipo.getSelectedItem();
             String nomeOrigem = (String) cmbOrigem.getSelectedItem();
             if (nomeOrigem == null || nomeOrigem.startsWith("Selecione")) {
-                throw new IllegalArgumentException("Selecione a conta.");
+                throw new ExcecoesFinanceiras.ValorInvalidoException("Selecione a conta.");
             }
 
             Conta origem = gerenciarContas.puxarContaPeloNome(nomeOrigem);
             if (origem == null) {
-                throw new IllegalArgumentException("Conta de origem não encontrada.");
+                throw new ExcecoesFinanceiras.ContaNaoEncontradaException(
+                        "Conta de origem não encontrada.");
             }
 
             LocalDate data;
             try {
                 data = LocalDate.parse(txtData.getText().trim());
             } catch (DateTimeParseException e) {
-                throw new IllegalArgumentException("Data inválida. Use o formato AAAA-MM-DD.");
+                throw new ExcecoesFinanceiras.ValorInvalidoException(
+                        "Data inválida. Use o formato AAAA-MM-DD.", e);
             }
 
             double valor;
@@ -176,7 +178,7 @@ public class PainelLancamento extends JPanel {
                 }
                 valor = Double.parseDouble(textoValor);
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Valor inválido.");
+                throw new ExcecoesFinanceiras.ValorInvalidoException("Valor inválido.", e);
             }
 
             Categoria categoria = null;
@@ -192,11 +194,13 @@ public class PainelLancamento extends JPanel {
             if ("Transferência".equals(tipo)) {
                 String nomeDestino = (String) cmbDestino.getSelectedItem();
                 if (nomeDestino == null || nomeDestino.startsWith("Selecione")) {
-                    throw new IllegalArgumentException("Selecione a conta de destino.");
+                    throw new ExcecoesFinanceiras.ValorInvalidoException(
+                            "Selecione a conta de destino.");
                 }
                 Conta destino = gerenciarContas.puxarContaPeloNome(nomeDestino);
                 if (destino == null) {
-                    throw new IllegalArgumentException("Conta de destino não encontrada.");
+                    throw new ExcecoesFinanceiras.ContaNaoEncontradaException(
+                            "Conta de destino não encontrada.");
                 }
                 new Transferencia(origem, destino).registrar(
                         origem, destino, data, valor, txtDescricao.getText(), categoria);

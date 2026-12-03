@@ -72,8 +72,13 @@ public class Inicializador {
                             boolean caso = Leitor.lerBool();
 
                             if (caso) {
-                                gerenciarContas.iniciarSalvamento();
-                                System.out.println("Dados salvos com sucesso!");
+                                try {
+                                    gerenciarContas.iniciarSalvamento();
+                                    System.out.println("Dados salvos com sucesso!");
+                                } catch (ExcecoesFinanceiras.ArquivoDadosException e) {
+                                    System.out.println("Não foi possível salvar os dados: "
+                                            + e.getMessage());
+                                }
                             }
                         }
 

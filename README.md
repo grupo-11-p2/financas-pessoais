@@ -75,7 +75,7 @@ financas-pessoais/
 
 ## ▶️ Como Executar
 
-**Pré-requisitos:** JDK 21 e Maven instalados. As dependências, incluindo JavaFX, são baixadas pelo Maven a partir do `pom.xml`.
+**Pré-requisitos:** JDK 21 e Maven instalados. As dependências são baixadas pelo Maven a partir do `pom.xml`.
 
 Para compilar o projeto:
 
@@ -83,7 +83,7 @@ Para compilar o projeto:
 mvn clean compile
 ```
 
-No VS Code, abra a pasta do projeto e aguarde a importação do projeto Maven para resolver os imports do JavaFX.
+No VS Code, abra a pasta do projeto e aguarde a importação do projeto Maven para resolver os imports das dependências.
 
 ---
 

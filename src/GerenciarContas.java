@@ -76,7 +76,7 @@ public class GerenciarContas {
 
     public boolean criarCategoria(String nome) {
         if (nome == null || nome.trim().isEmpty()) {
-            throw new IllegalArgumentException("Informe o nome da categoria.");
+            throw new ExcecoesFinanceiras.ValorInvalidoException("Informe o nome da categoria.");
         }
 
         String nomeNormalizado = nome.trim();
@@ -89,7 +89,7 @@ public class GerenciarContas {
         Categoria categoria = new Categoria();
         String nomeDefinido = categoria.definirNome(nomeNormalizado);
         if (nomeDefinido == null) {
-            throw new IllegalArgumentException(
+            throw new ExcecoesFinanceiras.ValorInvalidoException(
                     "Informe uma categoria válida com pelo menos 4 letras.");
         }
         categorias.add(categoria);
@@ -144,7 +144,8 @@ public class GerenciarContas {
 
     public Conta selecionarConta() {
         if (listaContas.isEmpty()) {
-            throw new ExcecoesFinanceiras.ContaNaoEncontradaException("Nao tem contas salvas");
+            throw new ExcecoesFinanceiras.ContaNaoEncontradaException(
+                    "Não há contas salvas.");
         }
 
         System.out.println("Escolha uma conta");
@@ -212,9 +213,13 @@ public class GerenciarContas {
             Transferencia transferencia = (Transferencia) transacao;
             Conta origem = puxarContaPeloNome(transferencia.puxarNomeConta());
             Conta destino = puxarContaPeloNome(transferencia.puxarNomeContaDestino());
-            if (origem == null || destino == null || origem == destino
-                    || (origem != conta && destino != conta)) {
-                throw new IllegalStateException("Não foi possível localizar as contas da transferência.");
+            if (origem == null || destino == null) {
+                throw new ExcecoesFinanceiras.ContaNaoEncontradaException(
+                        "Não foi possível localizar as contas da transferência.");
+            }
+            if (origem == destino || (origem != conta && destino != conta)) {
+                throw new IllegalStateException(
+                        "A transferência possui contas inválidas para a exclusão.");
             }
 
             double saldoDestino = saldosAposCancelamento.containsKey(destino)

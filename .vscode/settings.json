@@ -4,5 +4,6 @@
     "editor.formatOnSave": true,
     "editor.insertSpaces": true,
     "editor.tabSize": 4
-  }
+  },
+  "java.configuration.updateBuildConfiguration": "interactive"
 }

@@ -2,8 +2,12 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.FileNotFoundException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class TelaPrincipal extends JFrame {
+    private static final Logger LOGGER = Logger.getLogger(TelaPrincipal.class.getName());
+
     private final GerenciarContas gerenciarContas = new GerenciarContas();
     // Área onde as telas aparecem (CardLayout já montado para você usar)
     private final CardLayout cards = new CardLayout();
@@ -42,7 +46,16 @@ public class TelaPrincipal extends JFrame {
                         JOptionPane.QUESTION_MESSAGE);
 
                 if (opcao == JOptionPane.YES_OPTION) {
-                    gerenciarContas.iniciarSalvamento();
+                    try {
+                        gerenciarContas.iniciarSalvamento();
+                    } catch (ExcecoesFinanceiras.ArquivoDadosException ex) {
+                        JOptionPane.showMessageDialog(
+                                TelaPrincipal.this,
+                                "Não foi possível salvar os dados: " + ex.getMessage(),
+                                "Erro ao salvar",
+                                JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
                     dispose();
                     System.exit(0);
                 } else if (opcao == JOptionPane.NO_OPTION) {
@@ -105,7 +118,10 @@ public class TelaPrincipal extends JFrame {
     public static void main(String[] args) {
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
-        } catch (Exception ignored) {
+        } catch (ClassNotFoundException | InstantiationException
+                 | IllegalAccessException | UnsupportedLookAndFeelException ex) {
+            LOGGER.log(Level.WARNING,
+                    "Não foi possível configurar a aparência padrão da interface.", ex);
         }
         SwingUtilities.invokeLater(() -> new TelaPrincipal().setVisible(true));
     }

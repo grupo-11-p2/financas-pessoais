@@ -58,7 +58,7 @@ public abstract class Transacao {
     private void definirDados(LocalDate dataLancamento, double valorLancamento,
                               String descricaoLancamento, Categoria categoriaLancamento) {
         if (dataLancamento == null) {
-            throw new IllegalArgumentException("Informe uma data válida.");
+            throw new ExcecoesFinanceiras.ValorInvalidoException("Informe uma data válida.");
         }
         if (!Double.isFinite(valorLancamento) || valorLancamento <= 0) {
             throw new ExcecoesFinanceiras.ValorInvalidoException("O valor deve ser maior que zero.");

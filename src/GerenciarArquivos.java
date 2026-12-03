@@ -66,7 +66,11 @@ public class GerenciarArquivos {
             gson.toJson(listaContas, escritor);
 
         } catch (IOException e) {
-            System.out.println("Erro ao salvar: " + e.getMessage());
+            throw new ExcecoesFinanceiras.ArquivoDadosException(
+                    "Não foi possível salvar os dados das contas.", e);
+        } catch (JsonIOException e) {
+            throw new ExcecoesFinanceiras.ArquivoDadosException(
+                    "Não foi possível salvar os dados das contas.", e);
         }
     }
 
@@ -87,7 +91,13 @@ public class GerenciarArquivos {
         } catch (FileNotFoundException e) {
             throw new ExcecoesFinanceiras.ArquivoDadosException(
                     "ArquivoDadosException: o arquivo não existe, está estragado ou tem formato errado.", e);
-        } catch (IOException | JsonParseException | DateTimeParseException e) {
+        } catch (IOException e) {
+            throw new ExcecoesFinanceiras.ArquivoDadosException(
+                    "ArquivoDadosException: o arquivo não existe, está estragado ou tem formato errado.", e);
+        } catch (JsonParseException e) {
+            throw new ExcecoesFinanceiras.ArquivoDadosException(
+                    "ArquivoDadosException: o arquivo não existe, está estragado ou tem formato errado.", e);
+        } catch (DateTimeParseException e) {
             throw new ExcecoesFinanceiras.ArquivoDadosException(
                     "ArquivoDadosException: o arquivo não existe, está estragado ou tem formato errado.", e);
         }
@@ -97,7 +107,11 @@ public class GerenciarArquivos {
         try (FileWriter escritor = new FileWriter("Categorias.json")) {
             gson.toJson(categorias, escritor);
         } catch (IOException e) {
-            System.out.println("Erro ao salvar categorias: " + e.getMessage());
+            throw new ExcecoesFinanceiras.ArquivoDadosException(
+                    "Não foi possível salvar as categorias.", e);
+        } catch (JsonIOException e) {
+            throw new ExcecoesFinanceiras.ArquivoDadosException(
+                    "Não foi possível salvar as categorias.", e);
         }
     }
 
@@ -111,7 +125,10 @@ public class GerenciarArquivos {
             return categorias;
         } catch (FileNotFoundException e) {
             return new ArrayList<>();
-        } catch (IOException | JsonParseException e) {
+        } catch (IOException e) {
+            throw new ExcecoesFinanceiras.ArquivoDadosException(
+                    "ArquivoDadosException: não foi possível recuperar as categorias.", e);
+        } catch (JsonParseException e) {
             throw new ExcecoesFinanceiras.ArquivoDadosException(
                     "ArquivoDadosException: não foi possível recuperar as categorias.", e);
         }

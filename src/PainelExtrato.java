@@ -322,7 +322,8 @@ public class PainelExtrato extends JPanel {
             Conta origem = gerenciarContas.puxarContaPeloNome(
                     transacaoEmEdicao.puxarNomeConta());
             if (origem == null) {
-                throw new IllegalStateException("A conta da transação não foi encontrada.");
+                throw new ExcecoesFinanceiras.ContaNaoEncontradaException(
+                        "A conta da transação não foi encontrada.");
             }
 
             if (transacaoEmEdicao instanceof Transferencia) {
@@ -330,7 +331,8 @@ public class PainelExtrato extends JPanel {
                 Conta destino = gerenciarContas.puxarContaPeloNome(
                         transferencia.puxarNomeContaDestino());
                 if (destino == null) {
-                    throw new IllegalStateException("A conta de destino não foi encontrada.");
+                    throw new ExcecoesFinanceiras.ContaNaoEncontradaException(
+                            "A conta de destino não foi encontrada.");
                 }
                 transacaoEmEdicao.editar(origem, destino, novoValor);
                 destino.puxarExtrato().marcarDadosModificados();
@@ -368,14 +370,16 @@ public class PainelExtrato extends JPanel {
         try {
             Conta origem = gerenciarContas.puxarContaPeloNome(transacao.puxarNomeConta());
             if (origem == null) {
-                throw new IllegalStateException("A conta da transação não foi encontrada.");
+                throw new ExcecoesFinanceiras.ContaNaoEncontradaException(
+                        "A conta da transação não foi encontrada.");
             }
             if (transacao instanceof Transferencia) {
                 Transferencia transferencia = (Transferencia) transacao;
                 Conta destino = gerenciarContas.puxarContaPeloNome(
                         transferencia.puxarNomeContaDestino());
                 if (destino == null) {
-                    throw new IllegalStateException("A conta de destino não foi encontrada.");
+                    throw new ExcecoesFinanceiras.ContaNaoEncontradaException(
+                            "A conta de destino não foi encontrada.");
                 }
                 transacao.cancelar(origem, destino);
             } else {
