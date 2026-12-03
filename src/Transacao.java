@@ -187,6 +187,10 @@ public abstract class Transacao {
         return descricao;
     }
 
+    public final void aplicarDescricao(String descricao) {
+        this.descricao = descricao == null ? "" : descricao.trim();
+    }
+
     public final Categoria puxarCategoria() {
         return categoria;
     }

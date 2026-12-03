@@ -39,6 +39,7 @@ public class PainelLancamento extends JPanel {
         txtData.setText(LocalDate.now().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE));
         cmbCategoria = new JComboBox<>(new String[]{"Selecione..."});
         cmbCategoria.setEditable(true);
+        atualizarCategorias();
         txtDescricao = new JTextField(20);
         cmbOrigem = new JComboBox<>(new String[]{"Selecione a conta..."});
         cmbDestino = new JComboBox<>(new String[]{"Selecione a conta..."});
@@ -50,6 +51,7 @@ public class PainelLancamento extends JPanel {
             @Override
             public void componentShown(ComponentEvent e) {
                 atualizarContas();
+                atualizarCategorias();
             }
         });
 
@@ -137,6 +139,7 @@ public class PainelLancamento extends JPanel {
         cmbTipo.setSelectedIndex(0);
         txtValor.setText("");
         txtData.setText(LocalDate.now().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE));
+        atualizarCategorias();
         cmbCategoria.setSelectedItem("Selecione...");
         txtDescricao.setText("");
         atualizarContas();
@@ -205,6 +208,9 @@ public class PainelLancamento extends JPanel {
                         origem, data, valor, txtDescricao.getText(), categoria);
             }
 
+            if (categoria != null) {
+                gerenciarContas.criarCategoria(categoria.puxarNome());
+            }
             limparCampos();
             dialogoRegistrar.setMensagem("Lançamento registrado!");
             dialogoRegistrar.setLocationRelativeTo(janela);
@@ -213,6 +219,20 @@ public class PainelLancamento extends JPanel {
             dialogoRegistrar.setMensagem("Não foi possível registrar: " + e.getMessage());
             dialogoRegistrar.setLocationRelativeTo(janela);
             dialogoRegistrar.setVisible(true);
+        }
+    }
+
+    private void atualizarCategorias() {
+        Object categoriaSelecionada = cmbCategoria.getSelectedItem();
+        cmbCategoria.removeAllItems();
+        cmbCategoria.addItem("Selecione...");
+        for (Categoria categoria : gerenciarContas.mostrarCategorias()) {
+            cmbCategoria.addItem(categoria.puxarNome());
+        }
+        if (categoriaSelecionada != null) {
+            cmbCategoria.setSelectedItem(categoriaSelecionada);
+        } else {
+            cmbCategoria.setSelectedItem("Selecione...");
         }
     }
 }

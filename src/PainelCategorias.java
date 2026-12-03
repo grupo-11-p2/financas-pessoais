@@ -1,9 +1,19 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 
 public class PainelCategorias extends JPanel {
 
-    public PainelCategorias() {
+    private final JFrame janela;
+    private final GerenciarContas gerenciarContas;
+    private final JTextField txtNomeCategoria;
+    private final DefaultListModel<String> modeloCategorias;
+
+    public PainelCategorias(JFrame janela, GerenciarContas gerenciarContas) {
+        this.janela = janela;
+        this.gerenciarContas = gerenciarContas;
+
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
@@ -11,13 +21,59 @@ public class PainelCategorias extends JPanel {
         titulo.setFont(new Font("SansSerif", Font.BOLD, 24));
         add(titulo, BorderLayout.NORTH);
 
-        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-        form.add(new JLabel("Nome da Categoria:"));
-        form.add(new JTextField(20));
-        form.add(new JButton("Salvar"));
+        txtNomeCategoria = new JTextField(20);
+        JButton btnSalvar = new JButton("Salvar");
+        JPanel formulario = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        formulario.add(new JLabel("Nome da Categoria:"));
+        formulario.add(txtNomeCategoria);
+        formulario.add(btnSalvar);
 
-        JPanel topo = new JPanel(new BorderLayout());
-        topo.add(form, BorderLayout.NORTH);
-        add(topo, BorderLayout.CENTER);
+        modeloCategorias = new DefaultListModel<>();
+        JList<String> listaCategorias = new JList<>(modeloCategorias);
+        JScrollPane scrollCategorias = new JScrollPane(listaCategorias);
+        scrollCategorias.setBorder(BorderFactory.createTitledBorder("Categorias cadastradas"));
+
+        JPanel conteudo = new JPanel(new BorderLayout(10, 10));
+        conteudo.add(formulario, BorderLayout.NORTH);
+        conteudo.add(scrollCategorias, BorderLayout.CENTER);
+        add(conteudo, BorderLayout.CENTER);
+
+        btnSalvar.addActionListener(e -> salvarCategoria());
+        txtNomeCategoria.addActionListener(e -> salvarCategoria());
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                atualizarLista();
+            }
+        });
+        atualizarLista();
+    }
+
+    private void salvarCategoria() {
+        try {
+            if (!gerenciarContas.criarCategoria(txtNomeCategoria.getText())) {
+                JOptionPane.showMessageDialog(janela,
+                        "Já existe uma categoria com esse nome.",
+                        "Categoria duplicada", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            txtNomeCategoria.setText("");
+            atualizarLista();
+            JOptionPane.showMessageDialog(janela,
+                    "Categoria criada com sucesso.",
+                    "Categorias", JOptionPane.INFORMATION_MESSAGE);
+            txtNomeCategoria.requestFocusInWindow();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(janela, e.getMessage(),
+                    "Nome inválido", JOptionPane.ERROR_MESSAGE);
+            txtNomeCategoria.requestFocusInWindow();
+        }
+    }
+
+    private void atualizarLista() {
+        modeloCategorias.clear();
+        for (Categoria categoria : gerenciarContas.mostrarCategorias()) {
+            modeloCategorias.addElement(categoria.puxarNome());
+        }
     }
 }

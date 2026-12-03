@@ -57,9 +57,9 @@ public class TelaPrincipal extends JFrame {
         // Telas registradas no CardLayout
         conteudo.add(new PainelContas(this, gerenciarContas), "Contas");
         conteudo.add(new PainelLancamento(this, gerenciarContas), "Lançamento");
-        conteudo.add(new PainelExtrato(this), "Extrato");
+        conteudo.add(new PainelExtrato(this, gerenciarContas), "Extrato");
         conteudo.add(new PainelRelatorio(), "Relatório");
-        conteudo.add(new PainelCategorias(), "Categorias");
+        conteudo.add(new PainelCategorias(this, gerenciarContas), "Categorias");
 
         // Menu lateral
         JPanel menu = new JPanel();

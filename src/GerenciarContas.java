@@ -6,6 +6,7 @@ import java.util.Map;
 public class GerenciarContas {
 
     private final List<Conta> listaContas = new ArrayList<Conta>();
+    private final List<Categoria> listaCategorias = new ArrayList<>();
     private final GerenciarArquivos gerenciarArquivos = new GerenciarArquivos();
     private transient boolean dadosmudados = false;
 
@@ -67,6 +68,29 @@ public class GerenciarContas {
 
     public List<Conta> mostrarContas() {
         return new ArrayList<Conta>(listaContas);
+    }
+
+    public List<Categoria> mostrarCategorias() {
+        return new ArrayList<>(listaCategorias);
+    }
+
+    public boolean criarCategoria(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("Informe o nome da categoria.");
+        }
+
+        String nomeNormalizado = nome.trim();
+        for (Categoria categoria : listaCategorias) {
+            if (nomeNormalizado.equalsIgnoreCase(categoria.puxarNome())) {
+                return false;
+            }
+        }
+
+        Categoria categoria = new Categoria();
+        categoria.definirNome(nomeNormalizado);
+        listaCategorias.add(categoria);
+        dadosmudados = true;
+        return true;
     }
 
     public Conta puxarContaPeloNome(String nomeConta) {
@@ -188,6 +212,7 @@ public class GerenciarContas {
 
     public void iniciarSalvamento() {
         gerenciarArquivos.salvarDados(listaContas);
+        gerenciarArquivos.salvarCategorias(listaCategorias);
     }
 
     public boolean verificarDados() {
@@ -207,8 +232,31 @@ public class GerenciarContas {
 
     public void recuperarDados() {
         List<Conta> contas = gerenciarArquivos.puxarDados();
+        List<Categoria> categorias = gerenciarArquivos.puxarCategorias();
         listaContas.clear();
         listaContas.addAll(contas);
+        listaCategorias.clear();
+        for (Categoria categoria : categorias) {
+            adicionarCategoriaRecuperada(categoria);
+        }
+        for (Conta conta : listaContas) {
+            for (Transacao transacao : conta.puxarExtrato().puxarListaTransacao()) {
+                adicionarCategoriaRecuperada(transacao.puxarCategoria());
+            }
+        }
         dadosmudados = false;
+    }
+
+    private void adicionarCategoriaRecuperada(Categoria categoria) {
+        if (categoria == null || categoria.puxarNome() == null
+                || categoria.puxarNome().trim().isEmpty()) {
+            return;
+        }
+        for (Categoria existente : listaCategorias) {
+            if (existente.puxarNome().equalsIgnoreCase(categoria.puxarNome())) {
+                return;
+            }
+        }
+        listaCategorias.add(categoria);
     }
 }

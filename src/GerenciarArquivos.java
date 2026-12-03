@@ -6,6 +6,7 @@ import java.io.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.List;
 
 class LocalDateAdapter implements JsonSerializer<LocalDate>, JsonDeserializer<LocalDate> {
@@ -23,6 +24,8 @@ class LocalDateAdapter implements JsonSerializer<LocalDate>, JsonDeserializer<Lo
 
 
 public class GerenciarArquivos {
+    private static final Type TIPO_CATEGORIAS = new TypeToken<List<Categoria>>() {}.getType();
+
     private static final JsonDeserializer<Transacao> ADAPTADOR_TRANSACAO =
             (json, tipo, contexto) -> {
 
@@ -87,6 +90,30 @@ public class GerenciarArquivos {
         } catch (IOException | JsonParseException | DateTimeParseException e) {
             throw new ExcecoesFinanceiras.ArquivoDadosException(
                     "ArquivoDadosException: o arquivo não existe, está estragado ou tem formato errado.", e);
+        }
+    }
+
+    public void salvarCategorias(List<Categoria> categorias) {
+        try (FileWriter escritor = new FileWriter("Categorias.json")) {
+            gson.toJson(categorias, escritor);
+        } catch (IOException e) {
+            System.out.println("Erro ao salvar categorias: " + e.getMessage());
+        }
+    }
+
+    public List<Categoria> puxarCategorias() {
+        try (FileReader leitor = new FileReader("Categorias.json")) {
+            List<Categoria> categorias = gson.fromJson(leitor, TIPO_CATEGORIAS);
+            if (categorias == null) {
+                throw new ExcecoesFinanceiras.ArquivoDadosException(
+                        "ArquivoDadosException: o arquivo de categorias está vazio ou tem formato errado.");
+            }
+            return categorias;
+        } catch (FileNotFoundException e) {
+            return new ArrayList<>();
+        } catch (IOException | JsonParseException e) {
+            throw new ExcecoesFinanceiras.ArquivoDadosException(
+                    "ArquivoDadosException: não foi possível recuperar as categorias.", e);
         }
     }
 }

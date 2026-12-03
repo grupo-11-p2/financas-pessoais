@@ -78,4 +78,8 @@ public class Extrato {
     public boolean mostrarDados() {
         return dadosmudados;
     }
+
+    public void marcarDadosModificados() {
+        dadosmudados = true;
+    }
 }
