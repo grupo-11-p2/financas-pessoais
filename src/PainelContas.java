@@ -1,6 +1,8 @@
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 
 public class PainelContas extends JPanel {
     private final JFrame janela;
@@ -73,9 +75,7 @@ public class PainelContas extends JPanel {
         btnNovaConta = new JButton("Nova Conta");
         btnExcluir = new JButton("Excluir");
 
-        if (!gerenciarContas.mostrarContas().isEmpty()) {
-            atualizarTabela();
-        }
+        atualizarTabela();
 
         btnNovaConta.addActionListener(e -> {
             dialogoNovaConta.setVisible(true);
@@ -103,5 +103,12 @@ public class PainelContas extends JPanel {
         botoes.add(btnNovaConta);
         botoes.add(btnExcluir);
         add(botoes, BorderLayout.SOUTH);
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                atualizarTabela();
+            }
+        });
     }
 }

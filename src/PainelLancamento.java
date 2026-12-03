@@ -1,5 +1,9 @@
 import javax.swing.*;
 import java.awt.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 
 public class PainelLancamento extends JPanel {
 
@@ -14,8 +18,12 @@ public class PainelLancamento extends JPanel {
     private JButton btnRegistrar;
 
     private DialogoRegistrar dialogoRegistrar;
+    private final GerenciarContas gerenciarContas;
+    private final JFrame janela;
 
-    public PainelLancamento(JFrame janela) {
+    public PainelLancamento(JFrame janela, GerenciarContas gerenciarContas) {
+        this.janela = janela;
+        this.gerenciarContas = gerenciarContas;
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
@@ -28,10 +36,22 @@ public class PainelLancamento extends JPanel {
         cmbTipo = new JComboBox<>(new String[]{"Receita", "Despesa", "Transferência"});
         txtValor = new JTextField(20);
         txtData = new JTextField(20);
+        txtData.setText(LocalDate.now().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE));
         cmbCategoria = new JComboBox<>(new String[]{"Selecione..."});
+        cmbCategoria.setEditable(true);
         txtDescricao = new JTextField(20);
         cmbOrigem = new JComboBox<>(new String[]{"Selecione a conta..."});
         cmbDestino = new JComboBox<>(new String[]{"Selecione a conta..."});
+        atualizarContas();
+
+        cmbTipo.addActionListener(e -> atualizarCamposPorTipo());
+        atualizarCamposPorTipo();
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                atualizarContas();
+            }
+        });
 
         String[] rotulos = {"Tipo:", "Valor (R$):", "Data:", "Categoria:", "Descrição:",
                 "Conta de Origem:", "Conta de Destino:"};
@@ -69,12 +89,130 @@ public class PainelLancamento extends JPanel {
         btnLimpar = new JButton("Limpar");
         btnRegistrar = new JButton("Registrar");
 
-        // TODO: btnLimpar    -> limpar os campos
-        // TODO: btnRegistrar -> abrir dialogoRegistrar
+        btnLimpar.addActionListener(e -> limparCampos());
+        btnRegistrar.addActionListener(e -> registrarLancamento());
 
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
         botoes.add(btnLimpar);
         botoes.add(btnRegistrar);
         add(botoes, BorderLayout.SOUTH);
+    }
+
+    private void atualizarContas() {
+        Object origemSelecionada = cmbOrigem.getSelectedItem();
+        Object destinoSelecionado = cmbDestino.getSelectedItem();
+
+        cmbOrigem.removeAllItems();
+        cmbDestino.removeAllItems();
+        cmbOrigem.addItem("Selecione a conta...");
+        cmbDestino.addItem("Selecione a conta...");
+        for (Conta conta : gerenciarContas.mostrarContas()) {
+            cmbOrigem.addItem(conta.mostrarNome());
+            cmbDestino.addItem(conta.mostrarNome());
+        }
+
+        if (origemSelecionada != null && itemExiste(cmbOrigem, origemSelecionada.toString())) {
+            cmbOrigem.setSelectedItem(origemSelecionada);
+        }
+        if (destinoSelecionado != null && itemExiste(cmbDestino, destinoSelecionado.toString())) {
+            cmbDestino.setSelectedItem(destinoSelecionado);
+        }
+    }
+
+    private boolean itemExiste(JComboBox<String> combo, String valor) {
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            if (valor.equals(combo.getItemAt(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void atualizarCamposPorTipo() {
+        boolean transferencia = "Transferência".equals(cmbTipo.getSelectedItem());
+        cmbDestino.setEnabled(transferencia);
+    }
+
+    private void limparCampos() {
+        cmbTipo.setSelectedIndex(0);
+        txtValor.setText("");
+        txtData.setText(LocalDate.now().format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE));
+        cmbCategoria.setSelectedItem("Selecione...");
+        txtDescricao.setText("");
+        atualizarContas();
+        cmbOrigem.setSelectedIndex(0);
+        cmbDestino.setSelectedIndex(0);
+        txtValor.requestFocusInWindow();
+    }
+
+    private void registrarLancamento() {
+        try {
+            String tipo = (String) cmbTipo.getSelectedItem();
+            String nomeOrigem = (String) cmbOrigem.getSelectedItem();
+            if (nomeOrigem == null || nomeOrigem.startsWith("Selecione")) {
+                throw new IllegalArgumentException("Selecione a conta.");
+            }
+
+            Conta origem = gerenciarContas.puxarContaPeloNome(nomeOrigem);
+            if (origem == null) {
+                throw new IllegalArgumentException("Conta de origem não encontrada.");
+            }
+
+            LocalDate data;
+            try {
+                data = LocalDate.parse(txtData.getText().trim());
+            } catch (DateTimeParseException e) {
+                throw new IllegalArgumentException("Data inválida. Use o formato AAAA-MM-DD.");
+            }
+
+            double valor;
+            try {
+                String textoValor = txtValor.getText().trim();
+                if (textoValor.contains(",")) {
+                    textoValor = textoValor.replace(".", "").replace(",", ".");
+                }
+                valor = Double.parseDouble(textoValor);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Valor inválido.");
+            }
+
+            Categoria categoria = null;
+            Object categoriaSelecionada = cmbCategoria.getSelectedItem();
+            if (categoriaSelecionada != null) {
+                String nomeCategoria = categoriaSelecionada.toString().trim();
+                if (!nomeCategoria.isEmpty() && !"Selecione...".equals(nomeCategoria)) {
+                    categoria = new Categoria();
+                    categoria.definirNome(nomeCategoria);
+                }
+            }
+
+            if ("Transferência".equals(tipo)) {
+                String nomeDestino = (String) cmbDestino.getSelectedItem();
+                if (nomeDestino == null || nomeDestino.startsWith("Selecione")) {
+                    throw new IllegalArgumentException("Selecione a conta de destino.");
+                }
+                Conta destino = gerenciarContas.puxarContaPeloNome(nomeDestino);
+                if (destino == null) {
+                    throw new IllegalArgumentException("Conta de destino não encontrada.");
+                }
+                new Transferencia(origem, destino).registrar(
+                        origem, destino, data, valor, txtDescricao.getText(), categoria);
+            } else if ("Receita".equals(tipo)) {
+                new Receita(origem).registrar(
+                        origem, data, valor, txtDescricao.getText(), categoria);
+            } else {
+                new Despesa(origem).registrar(
+                        origem, data, valor, txtDescricao.getText(), categoria);
+            }
+
+            limparCampos();
+            dialogoRegistrar.setMensagem("Lançamento registrado!");
+            dialogoRegistrar.setLocationRelativeTo(janela);
+            dialogoRegistrar.setVisible(true);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            dialogoRegistrar.setMensagem("Não foi possível registrar: " + e.getMessage());
+            dialogoRegistrar.setLocationRelativeTo(janela);
+            dialogoRegistrar.setVisible(true);
+        }
     }
 }

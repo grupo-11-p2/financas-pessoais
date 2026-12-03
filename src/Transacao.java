@@ -34,6 +34,41 @@ public abstract class Transacao {
         }
     }
 
+    public final void registrar(Conta conta, LocalDate dataLancamento, double valorLancamento,
+                               String descricaoLancamento, Categoria categoriaLancamento) {
+        definirDados(dataLancamento, valorLancamento, descricaoLancamento, categoriaLancamento);
+        validar(conta);
+        aplicarSaldo(conta);
+        for (Conta contaAfetada : contasAfetadas(conta, null)) {
+            contaAfetada.puxarExtrato().aplicarExtrato(this);
+        }
+    }
+
+    public final void registrar(Conta conta, Conta contaDestino, LocalDate dataLancamento,
+                               double valorLancamento, String descricaoLancamento,
+                               Categoria categoriaLancamento) {
+        definirDados(dataLancamento, valorLancamento, descricaoLancamento, categoriaLancamento);
+        validar(conta, contaDestino);
+        aplicarSaldo(conta, contaDestino);
+        for (Conta contaAfetada : contasAfetadas(conta, contaDestino)) {
+            contaAfetada.puxarExtrato().aplicarExtrato(this);
+        }
+    }
+
+    private void definirDados(LocalDate dataLancamento, double valorLancamento,
+                              String descricaoLancamento, Categoria categoriaLancamento) {
+        if (dataLancamento == null) {
+            throw new IllegalArgumentException("Informe uma data válida.");
+        }
+        if (!Double.isFinite(valorLancamento) || valorLancamento <= 0) {
+            throw new ExcecoesFinanceiras.ValorInvalidoException("O valor deve ser maior que zero.");
+        }
+        data = dataLancamento;
+        valor = valorLancamento;
+        descricao = descricaoLancamento == null ? "" : descricaoLancamento.trim();
+        categoria = categoriaLancamento;
+    }
+
     private void definirDados() {
         System.out.println("Id definido é: " + id);
 
