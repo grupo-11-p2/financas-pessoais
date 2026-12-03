@@ -1,3 +1,5 @@
+import java.util.Locale;
+
 public class Categoria {
     private String nome = null;
 
@@ -6,7 +8,7 @@ public class Categoria {
             return null;
         }
 
-        String nomeNormalizado = texto.trim();
+        String nomeNormalizado = texto.trim().toUpperCase(Locale.ROOT);
         for (char c : nomeNormalizado.toCharArray()) {
             if (!Character.isLetter(c)) {
                 return null;

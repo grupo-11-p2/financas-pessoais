@@ -289,6 +289,7 @@ public class GerenciarContas {
                 || categoria.puxarNome().trim().isEmpty()) {
             return;
         }
+        categoria.definirNome(categoria.puxarNome());
         for (Categoria existente : categorias) {
             if (existente.puxarNome().equalsIgnoreCase(categoria.puxarNome())) {
                 return;
