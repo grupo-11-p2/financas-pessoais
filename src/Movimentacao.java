@@ -71,7 +71,7 @@ public class Movimentacao {
             System.out.println("Não há movimentação na conta!");
         } else {
             Extrato extrato = conta.puxarExtrato();
-            extrato.exibirTransacoes();
+            extrato.imprimirTransacoes();
 
             if (extrato.puxarListaTransacao().isEmpty()) {
                 return;
@@ -103,7 +103,7 @@ public class Movimentacao {
             System.out.println("Não há movimentação na conta!");
         } else {
             Extrato extrato = conta.puxarExtrato();
-            extrato.exibirTransacoes();
+            extrato.imprimirTransacoes();
 
             if (extrato.puxarListaTransacao().isEmpty()) {
                 return;

@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,17 +28,45 @@ public class Extrato {
         return new ArrayList<>(listaTransacao);
     }
 
+    public List<Transacao> filtrarPorPeriodo(LocalDate dataInicio, LocalDate dataFim) {
+        if (dataInicio == null || dataFim == null) {
+            throw new IllegalArgumentException("Informe as datas inicial e final.");
+        }
+        if (dataInicio.isAfter(dataFim)) {
+            throw new IllegalArgumentException("A data inicial não pode ser posterior à data final.");
+        }
+
+        List<Transacao> resultado = new ArrayList<>();
+        for (Transacao transacao : listaTransacao) {
+            LocalDate dataTransacao = transacao.puxarData();
+            if (dataTransacao == null) {
+                continue;
+            }
+
+            boolean dentroDoPeriodo = !dataTransacao.isBefore(dataInicio)
+                    && !dataTransacao.isAfter(dataFim);
+            if (dentroDoPeriodo) {
+                resultado.add(transacao);
+            }
+        }
+        return resultado;
+    }
+
     public void exibir(Conta conta) {
         if (conta == null) {
             throw new IllegalArgumentException("A conta não pode ser nula.");
         }
 
         System.out.println("\nExtrato da conta " + conta.mostrarNome());
-        exibirTransacoes();
+        imprimirTransacoes();
         System.out.printf("Saldo atual: R$ %.2f%n", conta.mostrarSaldo());
     }
 
-    public void exibirTransacoes() {
+    public List<Transacao> exibirTransacoes() {
+        return puxarListaTransacao();
+    }
+
+    public void imprimirTransacoes() {
         if (listaTransacao.isEmpty()) {
             System.out.println("Nenhuma transação encontrada.\n");
             return;
@@ -45,12 +74,16 @@ public class Extrato {
 
         System.out.println("\n");
         for (Transacao transacao : listaTransacao) {
+            int id = transacao.puxarId();
+            LocalDate data = transacao.puxarData();
+            String tipo = transacao.puxarTipo();
+            double valor = transacao.puxarValor();
+            String descricao = transacao.puxarDescricao();
             String nomeCategoria = transacao.puxarCategoria() == null
                     ? "Sem categoria"
                     : transacao.puxarCategoria().puxarNome();
             System.out.printf("ID: %d | %s | %s | R$ %.2f | %s | Categoria: %s%n",
-                    transacao.puxarId(), transacao.puxarData(), transacao.puxarTipo(),
-                    transacao.puxarValor(), transacao.puxarDescricao(), nomeCategoria);
+                    id, data, tipo, valor, descricao, nomeCategoria);
         }
     }
 

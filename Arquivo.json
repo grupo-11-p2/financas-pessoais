@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "nome": "PEDRO",
+    "saldo": 200.0,
+    "extrato": {
+      "listaTransacao": [
+        {
+          "id": 1,
+          "nomeConta": "PEDRO",
+          "tipo": "Receita",
+          "data": "2026-12-03",
+          "valor": 200.0,
+          "descricao": ""
+        }
+      ]
+    }
+  }
+]

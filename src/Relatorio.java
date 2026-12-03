@@ -57,7 +57,7 @@ public class Relatorio {
         if (categoriaSelecionada != null) {
             System.out.println("Categoria: " + categoriaSelecionada.puxarNome());
         }
-        transacoes.exibirTransacoes();
+        transacoes.imprimirTransacoes();
         System.out.printf("Total de receitas: R$ %.2f%n",
                 calcularTotalPorTipo(transacoes, "Receita"));
         System.out.printf("Total de despesas: R$ %.2f%n",

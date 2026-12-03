@@ -31,7 +31,7 @@ public class TelaPrincipal extends JFrame {
         }
 
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        setSize(800, 560);
+        setSize(900, 560);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
@@ -60,7 +60,7 @@ public class TelaPrincipal extends JFrame {
         // Telas registradas no CardLayout
         conteudo.add(new PainelContas(this, gerenciarContas), "Contas");
         conteudo.add(new PainelLancamento(this, gerenciarContas), "Lançamento");
-        conteudo.add(new PainelExtrato(this), "Extrato");
+        conteudo.add(new PainelExtrato(this, gerenciarContas), "Extrato");
         conteudo.add(new PainelRelatorio(), "Relatório");
         conteudo.add(new PainelCategorias(), "Categorias");
 
