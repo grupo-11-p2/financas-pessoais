@@ -58,7 +58,7 @@ public class TelaPrincipal extends JFrame {
         conteudo.add(new PainelContas(this, gerenciarContas), "Contas");
         conteudo.add(new PainelLancamento(this, gerenciarContas), "Lançamento");
         conteudo.add(new PainelExtrato(this, gerenciarContas), "Extrato");
-        conteudo.add(new PainelRelatorio(), "Relatório");
+        conteudo.add(new PainelRelatorio(this, gerenciarContas), "Relatório");
         conteudo.add(new PainelCategorias(this, gerenciarContas), "Categorias");
 
         // Menu lateral
