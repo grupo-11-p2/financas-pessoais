@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "nome": "CAIO",
+    "saldo": 0.0,
+    "extrato": {
+      "listaTransacao": []
+    }
+  }
+]

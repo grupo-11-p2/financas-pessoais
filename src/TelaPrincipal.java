@@ -5,7 +5,6 @@ import java.io.FileNotFoundException;
 
 public class TelaPrincipal extends JFrame {
     private final GerenciarContas gerenciarContas = new GerenciarContas();
-
     // Área onde as telas aparecem (CardLayout já montado para você usar)
     private final CardLayout cards = new CardLayout();
     private final JPanel conteudo = new JPanel(cards);

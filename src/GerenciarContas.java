@@ -6,7 +6,7 @@ import java.util.Map;
 public class GerenciarContas {
 
     private final List<Conta> listaContas = new ArrayList<Conta>();
-    private final List<Categoria> listaCategorias = new ArrayList<>();
+    private final List<Categoria> categorias = new ArrayList<>();
     private final GerenciarArquivos gerenciarArquivos = new GerenciarArquivos();
     private transient boolean dadosmudados = false;
 
@@ -71,7 +71,7 @@ public class GerenciarContas {
     }
 
     public List<Categoria> mostrarCategorias() {
-        return new ArrayList<>(listaCategorias);
+        return new ArrayList<>(categorias);
     }
 
     public boolean criarCategoria(String nome) {
@@ -80,17 +80,54 @@ public class GerenciarContas {
         }
 
         String nomeNormalizado = nome.trim();
-        for (Categoria categoria : listaCategorias) {
+        for (Categoria categoria : categorias) {
             if (nomeNormalizado.equalsIgnoreCase(categoria.puxarNome())) {
                 return false;
             }
         }
 
         Categoria categoria = new Categoria();
-        categoria.definirNome(nomeNormalizado);
-        listaCategorias.add(categoria);
+        String nomeDefinido = categoria.definirNome(nomeNormalizado);
+        if (nomeDefinido == null) {
+            throw new IllegalArgumentException(
+                    "Informe uma categoria válida com pelo menos 4 letras.");
+        }
+        categorias.add(categoria);
         dadosmudados = true;
         return true;
+    }
+
+    public boolean removerCategoria(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            return false;
+        }
+
+        Categoria categoriaEncontrada = null;
+        for (Categoria categoria : categorias) {
+            if (nome.equalsIgnoreCase(categoria.puxarNome())) {
+                categoriaEncontrada = categoria;
+                break;
+            }
+        }
+        if (categoriaEncontrada == null) {
+            return false;
+        }
+
+        for (Conta conta : listaContas) {
+            for (Transacao transacao : conta.puxarExtrato().puxarListaTransacao()) {
+                Categoria categoriaTransacao = transacao.puxarCategoria();
+                if (categoriaTransacao != null
+                        && nome.equalsIgnoreCase(categoriaTransacao.puxarNome())) {
+                    return false;
+                }
+            }
+        }
+
+        boolean removida = categorias.remove(categoriaEncontrada);
+        if (removida) {
+            dadosmudados = true;
+        }
+        return removida;
     }
 
     public Conta puxarContaPeloNome(String nomeConta) {
@@ -212,7 +249,7 @@ public class GerenciarContas {
 
     public void iniciarSalvamento() {
         gerenciarArquivos.salvarDados(listaContas);
-        gerenciarArquivos.salvarCategorias(listaCategorias);
+        gerenciarArquivos.salvarCategorias(categorias);
     }
 
     public boolean verificarDados() {
@@ -232,11 +269,11 @@ public class GerenciarContas {
 
     public void recuperarDados() {
         List<Conta> contas = gerenciarArquivos.puxarDados();
-        List<Categoria> categorias = gerenciarArquivos.puxarCategorias();
+        List<Categoria> categoriasRecuperadas = gerenciarArquivos.puxarCategorias();
         listaContas.clear();
         listaContas.addAll(contas);
-        listaCategorias.clear();
-        for (Categoria categoria : categorias) {
+        categorias.clear();
+        for (Categoria categoria : categoriasRecuperadas) {
             adicionarCategoriaRecuperada(categoria);
         }
         for (Conta conta : listaContas) {
@@ -252,11 +289,11 @@ public class GerenciarContas {
                 || categoria.puxarNome().trim().isEmpty()) {
             return;
         }
-        for (Categoria existente : listaCategorias) {
+        for (Categoria existente : categorias) {
             if (existente.puxarNome().equalsIgnoreCase(categoria.puxarNome())) {
                 return;
             }
         }
-        listaCategorias.add(categoria);
+        categorias.add(categoria);
     }
 }

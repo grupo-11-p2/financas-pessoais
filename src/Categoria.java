@@ -1,8 +1,19 @@
 public class Categoria {
-    private String nome;
+    private String nome = null;
 
-    public void definirNome(String nome) {
-        this.nome = nome;
+    public String definirNome(String texto) {
+        if (texto == null || texto.trim().isEmpty() || texto.trim().length() < 4) {
+            return null;
+        }
+
+        String nomeNormalizado = texto.trim();
+        for (char c : nomeNormalizado.toCharArray()) {
+            if (!Character.isLetter(c)) {
+                return null;
+            }
+        }
+        nome = nomeNormalizado;
+        return nome;
     }
 
     public String puxarNome() {

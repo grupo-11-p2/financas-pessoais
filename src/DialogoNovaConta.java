@@ -20,14 +20,18 @@ public class DialogoNovaConta extends JDialog {
         btnCancelar = new JButton("Cancelar");
         btnCriar = new JButton("Criar");
 
-        // TODO: btnCancelar -> fechar o popup
-        // TODO: btnCriar -> criar a conta e fechar o popup
-
         btnCancelar.addActionListener(e -> {
             this.dispose();
         });
 
         btnCriar.addActionListener(e -> {
+            if (txtNomeConta.getText().isEmpty() || txtNomeConta.getText().length() < 4) {
+                Toolkit.getDefaultToolkit().beep();
+                JOptionPane.showMessageDialog(this, "O nome da conta esta vazio ou possui menos de 4 caracteres",
+                        "Erro", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
             boolean ContaCriada = gerenciarContas.criarConta(txtNomeConta.getText());
 
             if (ContaCriada) {

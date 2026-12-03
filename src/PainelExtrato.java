@@ -9,9 +9,12 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 public class PainelExtrato extends JPanel {
 
+    private static final String TODAS_CONTAS = "Todas";
     private static final String TODAS_CATEGORIAS = "Todas";
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -133,15 +136,27 @@ public class PainelExtrato extends JPanel {
         Object contaSelecionada = cmbConta.getSelectedItem();
         atualizandoFiltros = true;
         cmbConta.removeAllItems();
+        cmbConta.addItem(TODAS_CONTAS);
         for (Conta conta : gerenciarContas.mostrarContas()) {
             cmbConta.addItem(conta.mostrarNome());
         }
-        if (contaSelecionada != null) {
+        if (contaSelecionada != null && contemConta(contaSelecionada.toString())) {
             cmbConta.setSelectedItem(contaSelecionada);
+        } else {
+            cmbConta.setSelectedItem(TODAS_CONTAS);
         }
         atualizandoFiltros = false;
         atualizarCategorias();
         aplicarFiltros();
+    }
+
+    private boolean contemConta(String nome) {
+        for (int i = 0; i < cmbConta.getItemCount(); i++) {
+            if (nome.equalsIgnoreCase(cmbConta.getItemAt(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void atualizarCategorias() {
@@ -150,8 +165,13 @@ public class PainelExtrato extends JPanel {
         cmbCategoria.removeAllItems();
         cmbCategoria.addItem(TODAS_CATEGORIAS);
 
-        Conta conta = contaSelecionada();
-        if (conta != null) {
+        for (Categoria categoria : gerenciarContas.mostrarCategorias()) {
+            if (categoria.puxarNome() != null
+                    && !contemCategoria(categoria.puxarNome())) {
+                cmbCategoria.addItem(categoria.puxarNome());
+            }
+        }
+        for (Conta conta : gerenciarContas.mostrarContas()) {
             for (Transacao transacao : conta.puxarExtrato().puxarListaTransacao()) {
                 Categoria categoria = transacao.puxarCategoria();
                 if (categoria != null && categoria.puxarNome() != null
@@ -199,38 +219,47 @@ public class PainelExtrato extends JPanel {
         modelo.setRowCount(0);
         transacoesExibidas.clear();
         Conta conta = contaSelecionada();
-        if (conta == null) {
+        if (conta == null && !todasAsContasSelecionadas()) {
             atualizarBotoes(null);
             return;
         }
 
         String categoriaSelecionada = (String) cmbCategoria.getSelectedItem();
-        for (Transacao transacao : conta.puxarExtrato().puxarListaTransacao()) {
-            LocalDate data = transacao.puxarData();
-            if (data == null
-                    || (dataInicio != null && data.isBefore(dataInicio))
-                    || (dataFim != null && data.isAfter(dataFim))) {
-                continue;
-            }
+        Set<Integer> transacoesAdicionadas = new HashSet<>();
+        List<Conta> contasFiltradas = todasAsContasSelecionadas()
+                ? gerenciarContas.mostrarContas()
+                : java.util.Collections.singletonList(conta);
+        for (Conta contaFiltrada : contasFiltradas) {
+            for (Transacao transacao : contaFiltrada.puxarExtrato().puxarListaTransacao()) {
+                if (!transacoesAdicionadas.add(transacao.puxarId())) {
+                    continue;
+                }
+                LocalDate data = transacao.puxarData();
+                if (data == null
+                        || (dataInicio != null && data.isBefore(dataInicio))
+                        || (dataFim != null && data.isAfter(dataFim))) {
+                    continue;
+                }
 
-            Categoria categoria = transacao.puxarCategoria();
-            String nomeCategoria = categoria == null || categoria.puxarNome() == null
-                    ? "Sem categoria"
-                    : categoria.puxarNome();
-            if (categoriaSelecionada != null
-                    && !TODAS_CATEGORIAS.equals(categoriaSelecionada)
-                    && !categoriaSelecionada.equalsIgnoreCase(nomeCategoria)) {
-                continue;
-            }
+                Categoria categoria = transacao.puxarCategoria();
+                String nomeCategoria = categoria == null || categoria.puxarNome() == null
+                        ? "Sem categoria"
+                        : categoria.puxarNome();
+                if (categoriaSelecionada != null
+                        && !TODAS_CATEGORIAS.equals(categoriaSelecionada)
+                        && !categoriaSelecionada.equalsIgnoreCase(nomeCategoria)) {
+                    continue;
+                }
 
-            transacoesExibidas.add(transacao);
-            modelo.addRow(new Object[] {
-                    data.format(FORMATO_DATA),
-                    transacao.puxarDescricao(),
-                    nomeCategoria,
-                    transacao.puxarTipo(),
-                    String.format("%.2f", transacao.puxarValor())
-            });
+                transacoesExibidas.add(transacao);
+                modelo.addRow(new Object[] {
+                        data.format(FORMATO_DATA),
+                        transacao.puxarDescricao(),
+                        nomeCategoria,
+                        transacao.puxarTipo(),
+                        String.format("%.2f", transacao.puxarValor())
+                });
+            }
         }
         tabela.clearSelection();
         atualizarBotoes(null);
@@ -243,7 +272,15 @@ public class PainelExtrato extends JPanel {
 
     private Conta contaSelecionada() {
         Object nome = cmbConta.getSelectedItem();
-        return nome == null ? null : gerenciarContas.puxarContaPeloNome(nome.toString());
+        if (nome == null || TODAS_CONTAS.equals(nome.toString())) {
+            return null;
+        }
+        return gerenciarContas.puxarContaPeloNome(nome.toString());
+    }
+
+    private boolean todasAsContasSelecionadas() {
+        Object nome = cmbConta.getSelectedItem();
+        return nome != null && TODAS_CONTAS.equals(nome.toString());
     }
 
     private Transacao transacaoSelecionada() {

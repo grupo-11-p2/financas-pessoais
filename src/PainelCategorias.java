@@ -9,10 +9,12 @@ public class PainelCategorias extends JPanel {
     private final GerenciarContas gerenciarContas;
     private final JTextField txtNomeCategoria;
     private final DefaultListModel<String> modeloCategorias;
+    private final DialogoExcluirCategoria dialogoExcluirCategoria;
 
     public PainelCategorias(JFrame janela, GerenciarContas gerenciarContas) {
         this.janela = janela;
         this.gerenciarContas = gerenciarContas;
+        dialogoExcluirCategoria = new DialogoExcluirCategoria(janela, gerenciarContas);
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
@@ -23,10 +25,12 @@ public class PainelCategorias extends JPanel {
 
         txtNomeCategoria = new JTextField(20);
         JButton btnSalvar = new JButton("Salvar");
+        JButton btnExcluir = new JButton("Excluir");
         JPanel formulario = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         formulario.add(new JLabel("Nome da Categoria:"));
         formulario.add(txtNomeCategoria);
         formulario.add(btnSalvar);
+        formulario.add(btnExcluir);
 
         modeloCategorias = new DefaultListModel<>();
         JList<String> listaCategorias = new JList<>(modeloCategorias);
@@ -39,7 +43,8 @@ public class PainelCategorias extends JPanel {
         add(conteudo, BorderLayout.CENTER);
 
         btnSalvar.addActionListener(e -> salvarCategoria());
-        txtNomeCategoria.addActionListener(e -> salvarCategoria());
+        btnExcluir.addActionListener(e -> abrirDialogoExcluir());
+
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentShown(ComponentEvent e) {
@@ -55,8 +60,10 @@ public class PainelCategorias extends JPanel {
                 JOptionPane.showMessageDialog(janela,
                         "Já existe uma categoria com esse nome.",
                         "Categoria duplicada", JOptionPane.WARNING_MESSAGE);
+                txtNomeCategoria.requestFocusInWindow();
                 return;
             }
+
             txtNomeCategoria.setText("");
             atualizarLista();
             JOptionPane.showMessageDialog(janela,
@@ -75,5 +82,18 @@ public class PainelCategorias extends JPanel {
         for (Categoria categoria : gerenciarContas.mostrarCategorias()) {
             modeloCategorias.addElement(categoria.puxarNome());
         }
+    }
+
+    private void abrirDialogoExcluir() {
+        if (gerenciarContas.mostrarCategorias().isEmpty()) {
+            Toolkit.getDefaultToolkit().beep();
+            JOptionPane.showMessageDialog(janela, "Não há categorias para excluir!",
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        dialogoExcluirCategoria.atualizarCategorias();
+        dialogoExcluirCategoria.setVisible(true);
+        atualizarLista();
     }
 }
