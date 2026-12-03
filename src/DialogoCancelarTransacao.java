@@ -26,6 +26,7 @@ public class DialogoCancelarTransacao extends JDialog {
         add(msg, BorderLayout.CENTER);
         add(botoes, BorderLayout.SOUTH);
         pack();
+        setLocationRelativeTo(dono);
     }
 
     public JButton getBtnSim() { return btnSim; }

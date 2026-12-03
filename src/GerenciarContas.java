@@ -38,12 +38,31 @@ public class GerenciarContas {
         }
 
         Conta conta = new Conta();
-        conta.aplicarNome(NomeConta);
+        conta.aplicarNome(NomeConta.trim().toUpperCase());
 
         listaContas.add(conta);
         dadosmudados = true;
 
         System.out.println(listaContas.size());
+    }
+
+    public boolean criarConta(String NomeConta) {
+
+        if (!listaContas.isEmpty()) {
+            for (int i = 0; i < listaContas.size(); i++) {
+                if (NomeConta.equalsIgnoreCase(listaContas.get(i).mostrarNome())) {
+                    return false;
+                }
+            }
+        }
+
+        Conta conta = new Conta();
+        conta.aplicarNome(NomeConta.trim().toUpperCase());
+
+        listaContas.add(conta);
+        dadosmudados = true;
+
+        return true;
     }
 
     public List<Conta> mostrarContas() {

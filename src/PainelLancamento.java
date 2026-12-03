@@ -21,10 +21,6 @@ public class PainelLancamento extends JPanel {
     private final GerenciarContas gerenciarContas;
     private final JFrame janela;
 
-    public PainelLancamento(JFrame janela) {
-        this(janela, new GerenciarContas());
-    }
-
     public PainelLancamento(JFrame janela, GerenciarContas gerenciarContas) {
         this.janela = janela;
         this.gerenciarContas = gerenciarContas;
