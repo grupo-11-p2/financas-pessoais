@@ -178,17 +178,6 @@ mvn clean compile
 
 ---
 
-## 👥 Equipe
-
-**Grupo 11 — Programação Orientada a Objetos (P2)**
-
-| Integrante | GitHub |
-|---|---|
-| Caio Eduardo Rios Moreira | [@caiorios2604-source](https://github.com/caiorios2604-source) |
-| _(nome do colega)_ | [@usuario](https://github.com/usuario) |
-
----
-
 <div align="center">
 
 Feito com ☕ e Java na **UFRPE/UABJ**
