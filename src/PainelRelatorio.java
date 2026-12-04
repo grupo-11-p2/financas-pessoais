@@ -107,9 +107,11 @@ public class PainelRelatorio extends JPanel {
         int ano = Integer.parseInt((String) cmbAno.getSelectedItem());
         Relatorio relatorio = new Relatorio(criarExtratoSelecionado());
         Extrato transacoesDoMes = relatorio.mostrarExtratoTotal(mes, ano);
+        Object contaSelecionada = cmbConta.getSelectedItem();
+        Conta conta = contaSelecionada instanceof Conta ? (Conta) contaSelecionada : null;
 
-        double receitas = relatorio.calcularTotalPorTipo(transacoesDoMes, "Receita");
-        double despesas = relatorio.calcularTotalPorTipo(transacoesDoMes, "Despesa");
+        double receitas = relatorio.calcularTotalPorTipo(transacoesDoMes, "Receita", conta);
+        double despesas = relatorio.calcularTotalPorTipo(transacoesDoMes, "Despesa", conta);
         double saldo = receitas - despesas;
 
         lblReceitas.setText(formatoMoeda.format(receitas));

@@ -26,6 +26,10 @@ public class Relatorio {
     }
 
     public double calcularTotalPorTipo(Extrato transacoes, String tipo) {
+        return calcularTotalPorTipo(transacoes, tipo, null);
+    }
+
+    public double calcularTotalPorTipo(Extrato transacoes, String tipo, Conta conta) {
         if (transacoes == null) {
             throw new IllegalArgumentException("O extrato não pode ser nulo.");
         }
@@ -37,9 +41,22 @@ public class Relatorio {
         for (Transacao transacao : transacoes.puxarListaTransacao()) {
             if (tipo.equalsIgnoreCase(transacao.puxarTipo())) {
                 total += transacao.puxarValor();
+            } else if (conta != null && transacao instanceof Transferencia) {
+                Transferencia transferencia = (Transferencia) transacao;
+                if ("Receita".equalsIgnoreCase(tipo)
+                        && mesmoNome(conta.mostrarNome(), transferencia.puxarNomeContaDestino())) {
+                    total += transacao.puxarValor();
+                } else if ("Despesa".equalsIgnoreCase(tipo)
+                        && mesmoNome(conta.mostrarNome(), transferencia.puxarNomeConta())) {
+                    total += transacao.puxarValor();
+                }
             }
         }
         return total;
+    }
+
+    private boolean mesmoNome(String primeiro, String segundo) {
+        return primeiro != null && segundo != null && primeiro.equalsIgnoreCase(segundo);
     }
 
     public Extrato mostrarExtratoTotal(int mes, int ano) {
