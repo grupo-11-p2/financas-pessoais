@@ -10,43 +10,6 @@ public class GerenciarContas {
     private final GerenciarArquivos gerenciarArquivos = new GerenciarArquivos();
     private transient boolean dadosmudados = false;
 
-    public void criarConta() {
-
-        System.out.println("\nCriação de conta inicializada:");
-        String NomeConta;
-        Boolean ContaIgual;
-
-        while (true) {
-            NomeConta = Leitor.lerNome("\nDigite um nome:");
-            ContaIgual = false;
-
-            if (listaContas.isEmpty()) {
-                break;
-            }
-
-            for (int i = 0; i < listaContas.size(); i++) {
-                if (NomeConta.equals(listaContas.get(i).mostrarNome())) {
-                    System.out.println("O nome da conta já é existente, por favor digite outro nome!");
-
-                    ContaIgual = true;
-                    break;
-                }
-            }
-
-            if (ContaIgual == false) {
-                break;
-            }
-        }
-
-        Conta conta = new Conta();
-        conta.aplicarNome(NomeConta.trim().toUpperCase());
-
-        listaContas.add(conta);
-        dadosmudados = true;
-
-        System.out.println(listaContas.size());
-    }
-
     public boolean criarConta(String NomeConta) {
 
         if (!listaContas.isEmpty()) {
@@ -140,62 +103,6 @@ public class GerenciarContas {
             }
         }
         return null;
-    }
-
-    public Conta selecionarConta() {
-        if (listaContas.isEmpty()) {
-            throw new ExcecoesFinanceiras.ContaNaoEncontradaException(
-                    "Não há contas salvas.");
-        }
-
-        System.out.println("Escolha uma conta");
-        for (int i = 0; i < listaContas.size(); i++) {
-            System.out.println((i + 1) + " - " + listaContas.get(i).mostrarNome());
-        }
-
-        int escolha;
-
-        while (true) {
-            escolha = Leitor.lerInteiro("Opção: ");
-            if (escolha == 0) {
-                return null;
-            }
-            if (escolha >= 1 && escolha <= listaContas.size()) {
-                return listaContas.get(escolha - 1);
-            }
-            System.out.println("Opção inválida!");
-        }
-    }
-
-    public Conta selecionarConta(Conta contaExcluir) {
-        List<Conta> contasDisponiveis = new ArrayList<>();
-        for (Conta conta : listaContas) {
-            if (conta != contaExcluir) {
-                contasDisponiveis.add(conta);
-            }
-        }
-        if (contasDisponiveis.isEmpty()) {
-            System.out.println("É necessário ter outra conta para realizar uma transferência.");
-            return null;
-        }
-
-        System.out.println("Escolha a conta de destino (0 para cancelar):");
-        for (int i = 0; i < contasDisponiveis.size(); i++) {
-            System.out.println((i + 1) + " - " + contasDisponiveis.get(i).mostrarNome());
-        }
-
-        int escolha;
-
-        while (true) {
-            escolha = Leitor.lerInteiro("Opção: ");
-            if (escolha == 0) {
-                return null;
-            }
-            if (escolha >= 1 && escolha <= contasDisponiveis.size()) {
-                return contasDisponiveis.get(escolha - 1);
-            }
-            System.out.println("Opção inválida!");
-        }
     }
 
     public boolean removerConta(Conta conta) {

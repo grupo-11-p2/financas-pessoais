@@ -1,5 +1,4 @@
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 
 public abstract class Transacao {
     private static int contadorId;
@@ -19,19 +18,6 @@ public abstract class Transacao {
         nomeConta = conta.mostrarNome();
         this.tipo = tipo;
         this.id = ++contadorId;
-    }
-
-    public final void registrar(Conta conta) {
-        registrar(conta, null);
-    }
-
-    public final void registrar(Conta conta, Conta contaDestino) {
-        definirDados();
-        validar(conta, contaDestino);
-        aplicarSaldo(conta, contaDestino);
-        for (Conta contaAfetada : contasAfetadas(conta, contaDestino)) {
-            contaAfetada.puxarExtrato().aplicarExtrato(this);
-        }
     }
 
     public final void registrar(Conta conta, LocalDate dataLancamento, double valorLancamento,
@@ -67,35 +53,6 @@ public abstract class Transacao {
         valor = valorLancamento;
         descricao = descricaoLancamento == null ? "" : descricaoLancamento.trim();
         categoria = categoriaLancamento;
-    }
-
-    private void definirDados() {
-        System.out.println("Id definido é: " + id);
-
-        while (true) {
-            try {
-                data = LocalDate.parse(Leitor.lerTexto("Digite a data (AAAA-MM-DD): "));
-                break;
-            } catch (DateTimeParseException e) {
-                System.out.println("Data inválida! Use o formato AAAA-MM-DD.");
-            }
-        }
-
-        do {
-            valor = Leitor.lerDouble("Digite o valor: ");
-            if (!Double.isFinite(valor) || valor <= 0) {
-                throw new ExcecoesFinanceiras.ValorInvalidoException("O valor deve ser maior que zero.");
-            }
-        } while (!Double.isFinite(valor) || valor <= 0);
-
-        descricao = Leitor.lerTexto("Digite a descrição: ");
-        String nomeCategoria = Leitor.lerTexto("Digite a categoria (ou deixe em branco): ");
-        if (nomeCategoria.trim().isEmpty()) {
-            categoria = null;
-        } else {
-            categoria = new Categoria();
-            categoria.definirNome(nomeCategoria.trim());
-        }
     }
 
     protected abstract void validar(Conta conta);

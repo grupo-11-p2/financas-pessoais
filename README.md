@@ -34,7 +34,7 @@ Sistema de controle financeiro pessoal desenvolvido em **Java**, aplicando os qu
 | **Polimorfismo** | Cada tipo de transação implementa o seu próprio `cancelar()` |
 | **Encapsulamento** | Saldo e extrato só são alterados por meio das operações da `Conta` |
 
-O projeto evolui por etapas: a base roda em **modo texto (console)** e a versão final conta com **interface gráfica em Swing**.
+O projeto utiliza **interface gráfica em Swing** para todas as operações do sistema.
 
 ---
 
@@ -73,11 +73,14 @@ O projeto evolui por etapas: a base roda em **modo texto (console)** e a versão
 ```mermaid
 classDiagram
     direction LR
-    class Inicializador
-    class Leitor
+    class TelaPrincipal
     class GerenciarContas
     class GerenciarArquivos
-    class Movimentacao
+    class PainelLancamento
+    class PainelContas
+    class PainelExtrato
+    class PainelRelatorio
+    class PainelCategorias
     class Relatorio
     class Conta
     class Extrato
@@ -90,8 +93,12 @@ classDiagram
     class Despesa
     class Transferencia
 
-    Inicializador --> GerenciarContas
-    Inicializador --> Movimentacao
+    TelaPrincipal --> GerenciarContas
+    TelaPrincipal --> PainelLancamento
+    TelaPrincipal --> PainelContas
+    TelaPrincipal --> PainelExtrato
+    TelaPrincipal --> PainelRelatorio
+    TelaPrincipal --> PainelCategorias
     GerenciarContas "1" o-- "*" Conta
     GerenciarContas ..> GerenciarArquivos
     Conta "1" *-- "1" Extrato
@@ -100,9 +107,9 @@ classDiagram
     Transacao <|-- Receita
     Transacao <|-- Despesa
     Transacao <|-- Transferencia
-    Movimentacao ..> Conta
     Relatorio ..> Extrato
-    Movimentacao ..> Leitor
+    PainelLancamento ..> Conta
+    PainelLancamento ..> Transacao
 ```
 
 - 🔗 **[Diagrama completo no Lucidchart](https://lucid.app/lucidchart/b85fd054-d149-44fb-85ce-db948ad39e3b/edit?page=HWEp-vi-RSFO&invitationId=inv_20ebadb3-428f-4281-8c48-c64228fbf2e5)**
@@ -112,15 +119,13 @@ classDiagram
 
 | Classe | Responsabilidade |
 |---|---|
-| `Inicializador` | Ponto de entrada; cria as contas e inicia o sistema |
-| `Leitor` | Leitura e validação das entradas do console (ex.: `lerId`) |
+| `TelaPrincipal` | Ponto de entrada Swing e navegação entre os painéis |
 | `GerenciarContas` | Gerencia a lista de contas (`List<Conta>`) e o cadastro de novas contas |
 | `Conta` | Representa uma conta (`nome`, `saldo`, `extrato`) e suas operações |
 | `Extrato` | Armazena as transações, filtra por mês, período ou categoria e busca por ID |
 | `Transacao` *(abstrata)* | Base das movimentações, com dados e comportamento comuns |
 | `Receita`, `Despesa`, `Transferencia` | Especializações de `Transacao`, cada uma com seu `cancelar()` |
 | `Categoria` | Classifica as transações |
-| `Movimentacao` | Conduz registro, edição e cancelamento de transações de uma conta |
 | `Relatorio` | Gera extratos e saldos consolidados por período e por categoria |
 | `GerenciarArquivos` | Persistência e exportação em JSON (`carregarContas`, `salvarContaNova`, `salvarContaDados`, `exportarDados`) |
 

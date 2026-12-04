@@ -42,32 +42,6 @@ public class Relatorio {
         return total;
     }
 
-    public void gerarRelatorio(String nomeConta) {
-        int mes = lerMes();
-        int ano = lerAno();
-        selecionarMes(mes);
-        selecionarAno(ano);
-
-        Categoria categoriaSelecionada = selecionarCategoria(puxarTodasCategorias(mes, ano));
-        Extrato transacoes = categoriaSelecionada == null
-                ? mostrarExtratoTotal(mes, ano)
-                : mostrarExtratoTotal(mes, ano, categoriaSelecionada);
-
-        System.out.printf("%nRelatório de %02d/%d - %s%n", mes, ano, nomeConta);
-        if (categoriaSelecionada != null) {
-            System.out.println("Categoria: " + categoriaSelecionada.puxarNome());
-        }
-        transacoes.exibirTransacoes();
-        System.out.printf("Total de receitas: R$ %.2f%n",
-                calcularTotalPorTipo(transacoes, "Receita"));
-        System.out.printf("Total de despesas: R$ %.2f%n",
-                calcularTotalPorTipo(transacoes, "Despesa"));
-        System.out.printf("Total de transferências: R$ %.2f%n",
-                calcularTotalPorTipo(transacoes, "Transferencia"));
-    }
-
-    
-
     public Extrato mostrarExtratoTotal(int mes, int ano) {
         validarMes(mes);
         validarAno(ano);
@@ -136,49 +110,6 @@ public class Relatorio {
         this.categoria = categoria;
     }
 
-    private int lerMes() {
-        while (true) {
-            int mes = Leitor.lerInteiro("Mês (1-12): ");
-            if (mes >= 1 && mes <= 12) {
-                return mes;
-            }
-            System.out.println("O mês deve estar entre 1 e 12.");
-        }
-    }
-
-    private int lerAno() {
-        while (true) {
-            int ano = Leitor.lerInteiro("Ano: ");
-            if (ano > 0) {
-                return ano;
-            }
-            System.out.println("O ano deve ser maior que zero.");
-        }
-    }
-
-    private Categoria selecionarCategoria(List<Categoria> categorias) {
-        if (categorias.isEmpty()) {
-            return null;
-        }
-
-        System.out.println("Categoria para filtrar (0 - Todas):");
-        for (int i = 0; i < categorias.size(); i++) {
-            System.out.printf("%d - %s%n", i + 1, categorias.get(i).puxarNome());
-        }
-
-        while (true) {
-            int escolha = Leitor.lerInteiro("Opção: ");
-            if (escolha == 0) {
-                return null;
-            }
-            if (escolha >= 1 && escolha <= categorias.size()) {
-                Categoria selecionada = categorias.get(escolha - 1);
-                selecionarCategoria(selecionada);
-                return selecionada;
-            }
-            System.out.println("Opção inválida!");
-        }
-    }
 
     private void validarMes(int mes) {
         if (mes < 1 || mes > 12) {
