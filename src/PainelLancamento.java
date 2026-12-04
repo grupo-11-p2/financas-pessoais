@@ -186,8 +186,7 @@ public class PainelLancamento extends JPanel {
             if (categoriaSelecionada != null) {
                 String nomeCategoria = categoriaSelecionada.toString().trim();
                 if (!nomeCategoria.isEmpty() && !"Selecione...".equals(nomeCategoria)) {
-                    categoria = new Categoria();
-                    categoria.definirNome(nomeCategoria);
+                    categoria = buscarCategoriaCadastrada(nomeCategoria);
                 }
             }
 
@@ -212,9 +211,6 @@ public class PainelLancamento extends JPanel {
                         origem, data, valor, txtDescricao.getText(), categoria);
             }
 
-            if (categoria != null) {
-                gerenciarContas.criarCategoria(categoria.puxarNome());
-            }
             limparCampos();
             dialogoRegistrar.setMensagem("Lançamento registrado!");
             dialogoRegistrar.setLocationRelativeTo(janela);
@@ -224,6 +220,16 @@ public class PainelLancamento extends JPanel {
             dialogoRegistrar.setLocationRelativeTo(janela);
             dialogoRegistrar.setVisible(true);
         }
+    }
+
+    private Categoria buscarCategoriaCadastrada(String nome) {
+        for (Categoria categoria : gerenciarContas.mostrarCategorias()) {
+            if (nome.equalsIgnoreCase(categoria.puxarNome())) {
+                return categoria;
+            }
+        }
+        throw new ExcecoesFinanceiras.ValorInvalidoException(
+                "A categoria informada não está cadastrada.");
     }
 
     private void atualizarCategorias() {
